@@ -6,6 +6,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.19.0] — 2026-11-27
+
+### Added
+- **light-finish brings the main checkout up to date after a merge.** Work happens in worktrees,
+  so after a merge the repo's main checkout stayed behind its base and the next worktree or deploy
+  started from old code. Step 6 now fast-forwards the main checkout when it sits on the base branch
+  (`fetch` + `merge --ff-only`), keeps uncommitted changes, never stashes or resets, and reports to the
+  human when git refuses.
+
 ## [0.18.3] — 2026-11-16
 
 ### Fixed

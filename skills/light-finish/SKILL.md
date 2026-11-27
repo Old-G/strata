@@ -81,6 +81,13 @@ description: Use when implemented work needs integrating and the branch wrapped 
    once its reviewed content has moved to `wiki/` — a stale file here just becomes a future
    `audit` "orphaned state" finding. Also `rm -f .strata/guard-tests` if a fix left it behind.
 6. **Clean up** the branch after a merge or discard.
+   **Then bring the main checkout up to date.** Agents work in worktrees, and a merge (local, or on
+   GitLab/GitHub) leaves the repo's main checkout behind its base: the next worktree or deploy starts
+   from stale code. When the main checkout sits on the base branch, run `git -C <main checkout> fetch`
+   and `git -C <main checkout> merge --ff-only <remote>/<base>`. Its uncommitted changes stay where they
+   are; never stash, reset or force. If git refuses (local commits, a change in the way, another branch
+   checked out), leave it and tell the human what blocks it.
+   `verify`: `git -C <main checkout> status -sb` shows `<base>...<remote>/<base>` with no `behind`.
 
 If the project's release rule requires a version bump or changelog entry (see `CONTRIBUTING.md`), do that as part of finishing; otherwise skip it.
 
