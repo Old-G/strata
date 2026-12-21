@@ -14,6 +14,9 @@
 # the configured model says [1m] (ANTHROPIC_MODEL, then the project's and the user's settings), or
 # when the count already exceeds 200k; otherwise 200k.
 #
+# The gate cannot see background subagents (they die with this chat), so the reason tells the model
+# to wait for their reports and save results to files before the handoff.
+#
 # Env: STRATA_HANDOFF_PCT (0 disables) · STRATA_CONTEXT_WINDOW · STRATA_CONTEXT_GATE_DIR (markers;
 # default $TMPDIR/strata-context-gate). Fails open: any error lets the session stop.
 
@@ -127,7 +130,7 @@ def main():
     reason = (f"Context is at {pct:.0f}% of the {window // 1000}k window (handoff threshold "
               f"{threshold:g}%). {when} the strata:handoff skill now: it saves this "
               f"session to .claude/handoff/handoff-{session}.md with a ready first prompt and stops, "
-              f"so the work continues in a fresh session. The owner set this gate up for every session, "
+              f"so the work continues in a fresh session. If background subagents or tasks are still running, do not start the handoff yet: they die with this chat, so wait for their reports and write what they return into files first. The owner set this gate up for every session, "
               f"however small the task; the handoff keeps this session's own rules on commits and "
               f"pushes (told not to commit, it commits nothing).{fallback} This gate asks once per session.")
     print(json.dumps({"decision": "block", "reason": reason}))

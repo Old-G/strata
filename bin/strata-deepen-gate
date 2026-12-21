@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # strata-deepen-gate — a Claude Code `UserPromptSubmit` hook. When a message asks to build or change
 # something, it adds one line of context asking the model to run /strata:deepen before planning, so
-# the plan aims at the result instead of the task. Questions, slash commands, short replies ("yes",
+# the plan aims at the result instead of the task. Questions, audits and checks ("read-only", "check X and write the summary"), exact specs, slash commands, short replies ("yes",
 # "go") and messages with no build verb pass untouched.
 #
 # Why a hook: a skill description and a SessionStart rule were both measured not to fire on a plain
@@ -29,6 +29,45 @@ BUILD = re.compile(
     r"убер|замен|перене|надо,? чтобы|нужно,? чтобы|хочу,? чтобы)",
     re.I,
 )
+# Why: a question, an audit ("read-only", "check X and write the summary", "where is X") or an exact
+# spec asks for no new outcome; the deepen pass on it is a skill load and a restatement nobody wanted.
+# A question: opens with an interrogative word and has a "?", or ends with "?" and is not a polite
+# request ("can you add …?").
+QUESTION_START = re.compile(
+    r"^\W*(what|what's|where|why|how|who|when|which|whose|is|are|was|were|does|do|did|has|have|"
+    r"что|где|как|почему|зачем|кто|когда|какой|какая|какие|какое|сколько|куда|откуда|чем|есть ли|"
+    r"правда ли|разве)\b", re.I)
+POLITE_REQUEST = re.compile(
+    r"^\W*(can|could|would|will|please|may|можешь|можете|можно|сможешь|давай|пожалуйста)\b", re.I)
+# An audit or a check: read-only wording anywhere, or a check verb first with no change asked after it.
+READ_ONLY = re.compile(
+    r"read[- ]?only|audit|аудит|only read|do not (change|modify|edit|write to)|don't (change|modify|edit)|"
+    r"без правок|ничего не (меняй|правь|пиши в код|трогай)|только (прочита|посмотр|проверь)", re.I)
+CHECK_FIRST = re.compile(
+    r"^\W*(проверь|проверить|сверь|сверить|посмотри|найди|выясни|разберись|check|verify|review|"
+    r"investigate|find|look at|inspect)\b", re.I)
+CHANGE_AFTER = re.compile(
+    r"(\band\b|\bthen\b|,|\bи\b|\bпотом\b|\bзатем\b)\s*(fix|change|implement|refactor|rework|"
+    r"build|add|replace|remove|rename|migrate|почин|исправ|внес|реализ|добав|замен|убер|переименуй|"
+    r"перепиши|сделай)", re.I)
+# An exact spec the user wants done as written.
+EXACT_SPEC = re.compile(
+    r"as written|as specified|verbatim|exact(ly)? (spec|text|wording)|do exactly|"
+    r"дословно|ровно так|точно по (спек|тз|тексту)|по (этой )?спек|точная спек|точное тз", re.I)
+
+
+def is_question(prompt):
+    if QUESTION_START.match(prompt) and "?" in prompt:
+        return True
+    return prompt.rstrip().endswith("?") and not POLITE_REQUEST.match(prompt)
+
+
+def is_read_only_or_exact(prompt):
+    if READ_ONLY.search(prompt) or EXACT_SPEC.search(prompt):
+        return True
+    return bool(CHECK_FIRST.match(prompt)) and not CHANGE_AFTER.search(prompt)
+
+
 # Why: a background-task notice or a scheduled wake-up is the harness talking, not a request; the
 # deepen pass on it costs a skill load and a 5-8 line restatement of a message nobody wrote.
 # Only tags the harness itself writes: a pasted <div> or a custom element (<report-table>) is still a
@@ -78,7 +117,7 @@ def main():
     min_chars = int(os.environ.get("STRATA_DEEPEN_MIN_CHARS") or 25)
     if len(prompt) < min_chars or prompt.startswith("/") or not BUILD.search(prompt):
         return
-    if is_machine_message(prompt):
+    if is_machine_message(prompt) or is_question(prompt) or is_read_only_or_exact(prompt):
         return
     # Why the path: the hook runs in every project, also where the plugin is off and the skill is not loaded.
     skill = os.environ.get("STRATA_GATE_SKILL", "")
