@@ -10,9 +10,14 @@ next session can start from, instead of pushing on or relying on auto-compact. I
 session-level form of the pass handoff in `feature` ("Hand off, don't hope"). Keep every step
 cheap: the context left is the budget.
 
+0. **Live background work first.** Background subagents and tasks die with this chat. If any are
+   still running, do not hand off yet: wait for their reports, write each result into a file in
+   the workspace (or the handoff itself), and list under Left what you could not wait for.
 1. **Orient.** Workspace root = `git rev-parse --show-toplevel`, else the current directory (a
    plain folder is fine). It is a **Strata repo** when `scripts/lib/pending_ingest.sh` exists.
-   Note the branch, `git rev-parse --short HEAD`, and `git status --short`.
+   Note the branch, `git rev-parse --short HEAD`, and `git status --short`. Note whether this is a
+   **linked worktree** (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`)
+   or the main checkout.
 2. **Drift-close — Strata repos only.** The knowledge half of `light-finish` step 5, nothing else:
    - `bash scripts/lib/pending_ingest.sh`; run `/strata:wiki-ingest` on each doc it prints.
    - Append one line for this session to `wiki/log.md`.
@@ -23,6 +28,9 @@ cheap: the context left is the budget.
    - Out of budget before an ingest finishes → that doc becomes `wiki_debt` and a line under Left.
 3. **Commit what is verified — by the project's rules.** Read its commit conventions (CLAUDE.md /
    AGENTS.md / CONTRIBUTING.md) and follow them: message style, trailers, branch policy, checks.
+   - **Outside a linked worktree, do not commit** — the main checkout often holds changes this
+     session did not make. Leave the work uncommitted and list it under Where we stopped, unless
+     the project's rules or the user in this session say to commit there.
    - Commit only work whose check passed this session. Red or unverified work stays uncommitted
      and is listed under Where we stopped — the working tree survives into the next session.
    - Never write silently to the default branch; if the project forbids it, leave the work
@@ -30,7 +38,9 @@ cheap: the context left is the budget.
    - Push only when the project's rules make pushing part of an ordinary commit **and** the user
      already allowed pushes in this session. Otherwise write "not pushed" in the handoff.
 4. **Write the handoff** to `<root>/.claude/handoff/handoff-${CLAUDE_SESSION_ID}.md` (if the id
-   was not substituted, use `handoff-<YYYYMMDD-HHMMSS>.md`). In a git repo, keep it out of git
+   was not substituted, use `handoff-<YYYYMMDD-HHMMSS>.md`). In the main checkout (not a linked worktree) whose `git status --short` lists files this session did
+   not touch, write it to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/handoff/<repo folder name>/` instead
+   and put that absolute path in the Prompt; the workspace stays as it was. In a git repo, keep it out of git
    without touching tracked files: add `/.claude/handoff/` to `$(git rev-parse --git-path info/exclude)`
    once. Keep the 10 newest files in that folder, delete older ones. Content in the user's
    language; the frontmatter keys and `##` headings stay exactly as below (tools parse them):
@@ -61,7 +71,7 @@ cheap: the context left is the budget.
 5. **Stop.** Reply with the handoff path and the Prompt block, and tell the user to open a new
    session (or let the host app, e.g. Orca, start it). Make no further tool calls and do not start the first step.
 
-**verify:** the file exists; its frontmatter has `type: strata-handoff`; `## Prompt` holds exactly
+**verify:** the file exists (at the path chosen in step 4); its frontmatter has `type: strata-handoff`; `## Prompt` holds exactly
 one fenced block; `git status --short` does not list it; in a Strata repo
 `bash scripts/lib/pending_ingest.sh` prints nothing or every doc it prints is in Left.
 

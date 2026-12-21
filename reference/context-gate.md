@@ -5,6 +5,9 @@ conversation's context passes a threshold (default **60%** of its window) it blo
 session** and asks for `/strata:handoff`, which saves the session into `.claude/handoff/handoff-<session>.md`
 with a ready first prompt and stops. The work then continues in a fresh session.
 
+The gate cannot see background subagents, and they die with the chat. Its reason therefore tells the
+model to wait for their reports and write the results into files before the handoff.
+
 The plugin ships no global hooks ([ADR #1](../wiki/decisions/adr-1-deterministic-enforcement.md)),
 so this one is opt-in: the user adds it to their own settings. Hook commands do **not** get the
 plugin's `bin/` on `PATH` (only the Bash tool does — measured 2026-09-27: a by-name entry ran in

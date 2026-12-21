@@ -46,6 +46,7 @@ check "under the threshold (100k of 200k = 50%) → clear" "$(decision s1 "$(tra
 check "over the threshold (130k of 200k = 65%) → block" "$(decision s2 "$(transcript t2 130000)")" block
 out="$(STRATA_CONTEXT_GATE_DIR="$WORK/m2" gate s2b "$(transcript t2b 130000)")"
 case "$out" in *strata:handoff*handoff-s2b.md*) ok "reason names the skill and this session's handoff file" ;; *) bad "reason: $out" ;; esac
+case "$out" in *"background subagents"*"wait for their reports"*) ok "reason tells to wait for live subagents and save results to files" ;; *) bad "no subagent clause: $out" ;; esac
 check "same session again → clear (asks once)" "$(decision s2 "$WORK/t2")" clear
 check "stop_hook_active → clear" "$(decision s3 "$(transcript t3 190000)" true)" clear
 check "a later sidechain message is ignored (main 50k, subagent 190k) → clear" "$(decision s4 "$(transcript t4 50000 190000)")" clear

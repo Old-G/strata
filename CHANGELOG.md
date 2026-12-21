@@ -6,6 +6,23 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.19.1] — 2026-12-21
+
+### Fixed
+- **Deepen gate asked for a deepen pass on questions, audits and exact specs.** Its header promised
+  that questions pass untouched, but only length, slash commands and a build-verb list were checked.
+  Now a question ("where is…?", "is the build fixed?"), a read-only or audit request, a check that
+  asks for no change ("check X and write the summary") and an exact spec pass untouched; a polite
+  request ("could you add…?") and "check, then fix" still ask.
+- **Context gate asked for a handoff while background subagents were running.** They die with the
+  chat. The gate cannot see them, so its reason now says: wait for their reports and write results
+  into files first. `handoff` has the same step 0.
+- **`handoff` committed in, and wrote into, the main checkout.** Outside a linked worktree it no
+  longer commits (unless the project or the user says so); when the main checkout holds files this
+  session did not touch, the handoff file goes under the Claude config dir instead.
+- **`feature` assumed `office-hours`, `autoplan`, `light-finish` and `audit` are enabled.** Each is
+  used only if available; otherwise the skill says how to do its job by hand.
+
 ## [0.19.0] — 2026-11-27
 
 ### Added

@@ -35,9 +35,11 @@ Classify the request with `${CLAUDE_PLUGIN_ROOT}/skills/feature/sections/triage.
 | Finish | `/strata:light-finish` | `/strata:light-finish` | outside judge on the diff (deepen step 5), then `/strata:light-finish` + an explicit gate |
 | Drift-close | floor #3 | `/strata:wiki-ingest` + scoped mini-`/strata:audit` | `/strata:wiki-ingest` + mini-audit |
 
+`office-hours`, `autoplan`, `light-finish` and `audit` may be turned off by the user. Each is used **only if the skill is available in this session; otherwise** do its job by hand: Think → ask the user for the intent and the success criterion, one question at a time, and write them down; Council → spawn the chosen `strata-*-review` agents yourself; Finish → confirm the build is green, review the diff against the plan, then ask the human to merge, open a PR or keep the branch; Drift-close audit → check only the wiki pages and docs the change touched. Never stop the flow because one of them is missing.
+
 ## The council — risk-triggered, lens-selected
 
-Only on `risky`, and only the lenses the risk actually calls for: security or PII → `strata-cso-review` · frontend or UX → `strata-design-review` · architecture or complexity → `strata-eng-review` · scope or "is this the right problem" → `strata-ceo-review`. Use the full panel only when several of those risks genuinely coincide; `/strata:autoplan` can drive it. Its job is an **independent adversarial read of a risky surface** — not a routine second pass over ordinary work. Surface reviewer disagreements to the user rather than averaging them away.
+Only on `risky`, and only the lenses the risk actually calls for: security or PII → `strata-cso-review` · frontend or UX → `strata-design-review` · architecture or complexity → `strata-eng-review` · scope or "is this the right problem" → `strata-ceo-review`. Use the full panel only when several of those risks genuinely coincide; `/strata:autoplan` can drive it when that skill is available. Its job is an **independent adversarial read of a risky surface** — not a routine second pass over ordinary work. Surface reviewer disagreements to the user rather than averaging them away.
 
 ## Context discipline
 
@@ -49,7 +51,7 @@ Answer quality decays as a session fills up, so long work is split rather than p
 
 ## Delegation
 
-Think → `/strata:office-hours` · Deepen → `/strata:deepen` (runs by itself on standard and risky; its Deeper ask is the plan's intent and success criterion — once per ask: when the prompt gate or the user already ran it this session, reuse that Deeper ask, range included, instead of running it again) · Plan → `/strata:lean-plan` · Council → `/strata:autoplan` or the `strata-*-review` agents in parallel · Finish → `/strata:light-finish` · Knowledge → `/strata:wiki-ingest`, `/strata:audit`.
+Think → `/strata:office-hours` (if available) · Deepen → `/strata:deepen` (runs by itself on standard and risky; its Deeper ask is the plan's intent and success criterion — once per ask: when the prompt gate or the user already ran it this session, reuse that Deeper ask, range included, instead of running it again) · Plan → `/strata:lean-plan` · Council → `/strata:autoplan` (if available) or the `strata-*-review` agents in parallel · Finish → `/strata:light-finish` (if available) · Knowledge → `/strata:wiki-ingest`, `/strata:audit` (if available).
 
 **Superpowers is optional.** If `superpowers:*` skills are installed you may use them as accelerators on `risky` work. Absent — the native path above is complete; nothing degrades.
 
