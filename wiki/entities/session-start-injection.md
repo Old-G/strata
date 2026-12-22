@@ -2,7 +2,7 @@
 title: SessionStart injection (A3)
 type: entity
 created: 2026-08-15
-updated: 2026-09-26
+updated: 2026-12-22
 links: [enforcement-layer, native-invocation, pending-ingest-marker, branch-state, upgrade-path]
 ---
 
@@ -56,6 +56,10 @@ already knew" half of the episodic layer, complementing the Stop gate's "don't l
 half. Separately, if `.strata/version` disagrees with the plugin actually running
 (`$CLAUDE_PLUGIN_ROOT`'s own `plugin.json`), prints one line pointing at [[upgrade-path]]. Both
 additions stay inside the existing budget (`MAX_INDEX_ROWS` trimmed 20→15 to make room).
+
+**v0.20.0:** a third `Rule:` line — a reported defect is one example of its class. It lives here
+because `/strata:upgrade` never edits a project's `CLAUDE.md`, while hooks auto-sync: this is the
+only path that reaches repos adopted earlier, with no skill called. See [[diff-review]].
 
 ## Related
 

@@ -79,5 +79,6 @@ raw or risky idea             → office-hours grill
 - **`raw/` is read-only** — source of truth is `docs/`; AI reads the mirror.
 - **Database access read-only** until a write-path is explicitly designed and ADR'd.
 - **Architecture decisions are immutable** once accepted in [ADR-Lean](docs/ADR-Lean.md) — reopen only via a new addendum.
+- **Fix the class, not the case** — a reported defect is one example: name the root cause, count every place that shares it, fix them all in the same change (where the rule lives once if it can), test every one and the neighbours that must not change. Ask first only when that touches someone else's decision, money, production data or a public contract, or goes past a plan the user already approved. A cosmetic edit (a typo in prose) skips this.
 - {{EXTRA_HARD_RULE}}
 <!-- Add stack/domain-specific invariants. Each rule should cite an ADR number. -->

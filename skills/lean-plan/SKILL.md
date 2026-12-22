@@ -14,6 +14,11 @@ Frontier models do best with the **complete** task specification up front, then 
 - **Constraints** — stack, ADRs, data, security, compatibility.
 - **Success criterion** — how we'll know, in one line.
 - **Steps** — what changes, in order.
+- **Root cause · Extent · Class check** — only when the plan repairs something wrong: the rule or
+  layer that let it happen; how many places share it and the search that counted them; how all of
+  them, and the neighbours that must not change, are checked. A place left alone is named with why —
+  in the plan file, or, when the plan stays in the conversation, in the commit message.
+  Method: `${CLAUDE_PLUGIN_ROOT}/reference/fix-the-class.md`.
 - **Behaviour delta** — only when the change adds, alters or removes behaviour that a wiki entity
   states (or should state) under `## Requirements`: `### ADDED|MODIFIED|REMOVED [[entity]]` →
   `#### <title>` → the full requirement with its WHEN/THEN scenarios and `test:` pointers. Format:

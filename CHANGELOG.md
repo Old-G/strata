@@ -6,6 +6,23 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-22
+
+### Added
+- **Fix the class, not the case.** The reviewers already named the bug class at branch close; the
+  steps that plan and make the fix did not, so one reported place got fixed and its siblings stayed.
+  One source, `reference/fix-the-class.md` — root cause → number of places → fix where the rule
+  lives once → check the class, its neighbours and leave a guard — cited by `feature` (floor #5, every
+  tier), `lean-plan` (Root cause · Extent · Class check) and `refactor` (a finding is CLOSED only when
+  the search finds no sibling left without a reason). A cosmetic edit or new behaviour skips it. Siblings are
+  the task, not extra scope; the agent asks first only over someone else's decision, money, production
+  data or a public contract.
+- **`strata-diff-review` — "Class fixed?".** A fix that leaves a live sibling with no written reason is an
+  Important finding, with every location. Runs without a plan too.
+- **The rule reaches every project without a skill call:** one line in the SessionStart hook (auto-synced
+  into adopted repos and printed from the session after the sync; a locally edited hook waits for
+  `/strata:upgrade`, a linked worktree for the synced scripts to reach its branch) and one hard rule in the `CLAUDE.md` template for new ones.
+
 ## [0.19.1] — 2026-12-21
 
 ### Fixed

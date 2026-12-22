@@ -147,6 +147,20 @@ done
 check "upgrade offers a REVIEW.md draft"       "$(has skills/upgrade/SKILL.md "REVIEW.md")" "yes"
 check "Strata has its own REVIEW.md"           "$([ -f REVIEW.md ] && [ "$(grep -cv '^[[:space:]]*$' REVIEW.md)" -le 15 ] && echo y)" "y"
 
+echo "== fix the class: one source, cited by every step that fixes =="
+C=reference/fix-the-class.md
+for s in "Root cause" "Extent, as a number" "neighbours" "Ask first" "cosmetic edit"; do
+  check "fix-the-class: $s" "$(has "$C" "$s")" "yes"
+done
+for f in skills/feature/SKILL.md skills/lean-plan/SKILL.md skills/refactor/SKILL.md "$D"; do
+  check "$f cites the source" "$(has "$f" "$C")" "yes"
+done
+check "diff-review: live siblings are a finding" "$(has "$D" "Class fixed?")" "yes"
+check "CLAUDE.md template carries the rule"      "$(has templates/core/CLAUDE.md.tmpl "Fix the class")" "yes"
+mkdir -p "$WORK/hook/wiki" && touch "$WORK/hook/wiki/log.md" "$WORK/hook/wiki/index.md" && git -C "$WORK/hook" init -q
+out="$(cd "$WORK/hook" && printf '{}' | CLAUDE_PROJECT_DIR="$WORK/hook" bash "$TPL/hooks/strata_session_start.sh" 2>/dev/null)"
+check "SessionStart carries it into adopted repos" "$(printf '%s' "$out" | grep -c 'one example of its class')" "1"
+
 echo
 echo "P7 review loop: ${pass} passed, ${fail} failed"
 [ "$fail" -eq 0 ] || exit 1
