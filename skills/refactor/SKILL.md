@@ -38,7 +38,9 @@ named skills:
    audit report. If unspecified, read the newest
    `docs/superpowers/specs/<date>-strata-audit.md`.
 2. Parse findings into a ranked work list. **Cluster** related findings (same
-   file, same rule, same root cause) so one TDD cycle can close several.
+   file, same rule, same root cause) so one TDD cycle can close several. A
+   finding is one example of its class: search for the places the report did
+   not list and add them to the cluster (`${CLAUDE_PLUGIN_ROOT}/reference/fix-the-class.md`).
 3. Confirm the baseline suite is green: run the project's test command
    (`pytest -m "not slow"`, `npm test`, etc. — read `CLAUDE.md`/`README`).
    If red, stop and report — refactoring on a red suite is unsafe.
@@ -52,6 +54,8 @@ For each finding (or cluster), write a DATED pair under `docs/superpowers/`:
 
 1. **Design** → `docs/superpowers/specs/<YYYY-MM-DD>-<slug>-design.md`:
    - **Problem** — the finding, with its `file:line` + cited rule.
+   - **Root cause + extent** — the rule or layer that let it happen, the
+     number of places that share it, and the search that counted them.
    - **Current state** — what the code does now (quote the smell).
    - **Target** — desired shape (cite the SAR pattern/§ it should match).
    - **Mode** — `behavior-preserving refactor` or `bugfix` (changes behavior).
@@ -104,8 +108,9 @@ After a finding's steps are all green:
    the code).
 3. **Re-run the relevant audit slice** — invoke `/strata:audit` scoped to the
    touched files/category (or just re-run that check's grep/lint). A finding
-   is **CLOSED** only when its test is green AND the audit no longer reports
-   it. Record CLOSED / DEFERRED in the plan file with evidence (the green
+   is **CLOSED** only when its test is green, the audit no longer reports it
+   AND the extent search finds no place that is neither fixed nor listed with
+   a reason. Record CLOSED / DEFERRED in the plan file with evidence (the green
    test name + the now-empty audit result).
 
 ## Phase 4 — Wrap up

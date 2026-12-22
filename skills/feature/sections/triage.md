@@ -16,6 +16,10 @@ Authentication / authorization · secrets, credentials, tokens · PII or persona
 
 File scope · new dependencies · presence of a risk surface · rough size · whether the ask is clear enough to name a one-line success criterion.
 
+## A fix
+
+Repairing something wrong → size the tier by the whole class (every place with the same cause, floor #5), not by the one place reported.
+
 ## Ambiguity
 
 If you cannot state a one-line success criterion from the ask, treat it as at least `standard`.

@@ -284,7 +284,9 @@ approve: what *broken* means here (docs that lie, config that points the wrong w
 paths to skip, paths a human always signs off, `file:line` evidence, a summary that opens with the
 count. Every reviewer reads it and labels each finding **Important / Nit / Pre-existing** —
 pre-existing is decided by `git blame` (`scripts/lib/line_origin.sh`), not by a guess, and listed
-apart. One row per bug class with every location, nothing said twice. The review → fix loop stops
+apart. One row per bug class with every location, nothing said twice. A fix that
+leaves live siblings behind is a finding too: every fixing step names the root cause and the number of
+places first ([`reference/fix-the-class.md`](reference/fix-the-class.md)). The review → fix loop stops
 after **three rounds** (rounds 2–3 read only the new diff) and asks you to reconsider the approach.
 A PR that `light-finish` opens carries **Testing / Risk / How to revert**, drafted by the agent,
 confirmed by you. Details: [`reference/review-md.md`](reference/review-md.md).

@@ -37,12 +37,13 @@ the defaults below, and say `REVIEW.md: none — defaults`.
    round count.
 4. If neither exists: open with `0 findings — no plan to check against`, then
    `VERDICT: no plan to check against` with one line saying this was a trivial-tier change and the
-   compliance pass does not apply, then the `Human sign-off:` line. **Stop** — with one
-   exception that needs no plan: if the diff changes LLM behaviour (a prompt, a skill, a tool
+   compliance pass does not apply, then the `Human sign-off:` line. **Stop** — with two
+   exceptions that need no plan: if the diff changes LLM behaviour (a prompt, a skill, a tool
    description, a model id or effort level, the harness feeding them), run the **LLM-behaviour
-   evidence** check from Step 3, count its row(s) in the first line and put them in a findings
-   table under the VERDICT line. A one-line prompt tweak is the commonest case of that rule and is
-   usually trivial-tier. Round 2+ holds even with no plan: read only the new diff and give each
+   evidence** check from Step 3; if the diff — committed or not, read `git diff HEAD` too —
+   repairs something wrong, run **Class fixed?** from Step 3. Count their row(s) in the first line
+   and put them in a findings table under the VERDICT line. A one-line prompt tweak and a one-line bug fix are the commonest
+   cases of these rules and are usually trivial-tier. Round 2+ holds even with no plan: read only the new diff and give each
    `PREVIOUS` finding its `Fixed` / `Still open` line (Step 2) before you stop, and count the
    still-open ones in the first line. Otherwise stopping is a legitimate outcome, not a failure —
    do not invent a plan from the diff.
@@ -56,8 +57,10 @@ map and `git diff <base>...HEAD -- <file>` per file as you go. Uncommitted work 
 
 **Round 2 and 3 review only the new diff:** `git diff <SINCE>` (what was committed after the last
 round, plus the working tree). Check each `PREVIOUS` finding against it — `Fixed` or `Still open`,
-with the line — and report new findings only in lines this new diff changed. Do not re-run the
-whole compliance table, and do not bring up now what round 1 could have said about older lines.
+with the line; a class finding is also `Fixed` when the reason for leaving the sibling has since been
+written in the plan, the branch state or a commit message (`git log <SINCE>..HEAD`) — and report new findings only
+in lines this new diff changed. Do not re-run the whole compliance table, and do not
+bring up now what round 1 could have said about older lines.
 
 **Read it in lenses, not in `--stat` order.** Before any pass, bucket every changed file —
 nothing left uncategorised: first sweep out what is not implementation (tests · docs and
@@ -100,6 +103,14 @@ citation (`plan §<task>` ↔ `file:line`):
   contains a failing case's input, its expected answer, or the exact phrase that missed, verbatim
   = Important (fits the case, not the class).
   Method: `reference/llm-evals.md` in the Strata plugin.
+- **Class fixed?** — if the diff repairs something wrong (behaviour, data, a documented fact; not a
+  cosmetic edit), take the root cause from the plan or the commit message, or from the fix itself,
+  and search the repo for other places that share it — by the cause, not by the fixed line's text.
+  A live sibling with no written reason for leaving it (plan, branch state, commit message; a mere
+  mention is not a reason) = one Important compliance row: the fixed `file:line`, then every sibling. It is this branch's finding even though the
+  sibling's line is old: the fix stopped short. Siblings listed with a reason are not a finding. A
+  plan for a fix with no root cause, count or class check = Nit when the search finds no sibling.
+  Method: `reference/fix-the-class.md` in the Strata plugin.
 - **Verify line honoured?** — the plan's `verify:` commands: were they run, is there evidence
   (test file, log line, CI)? "It should work" is a finding.
 - **Decided, not asked** — choices the agent made on its own that neither the plan nor the

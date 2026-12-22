@@ -233,5 +233,6 @@ fi
 
 echo "Rule: answer project questions from wiki/index.md first — never grep-first."
 echo "Rule: before planning any change bigger than a one-liner, run /strata:deepen — the outcome behind the ask, what the best practitioner adds, a target tweaking cannot reach, proof outside the model — then plan."
+echo "Rule: a reported defect is one example of its class — before fixing it name the root cause, search for every place that shares it and state the count, fix them all in the same change (they are the task, not extra scope), where the rule lives once if it can, test every one of them and the neighbours that must not change; ask first only when that touches someone else's decision, money, production data or a public contract, or when it goes past a plan the user already approved. A cosmetic edit (a typo in prose) skips this."
 
 exit 0

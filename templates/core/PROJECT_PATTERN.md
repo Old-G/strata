@@ -159,7 +159,7 @@ Before a multi-step task, turn it into verifiable goals, not actions.
   A strong goal names a verify-check that either passes or doesn't.
 - Rephrase before starting:
   - "Add validation" → "Write tests for invalid inputs, then make them pass"
-  - "Fix the bug" → "Write a test that reproduces it, then make it pass"
+  - "Fix the bug" → "Write a test that reproduces it, find every place with the same cause, make them all pass"
   - "Refactor X" → "Tests green before and after; diff doesn't change behavior"
   - "Wire integration" → "Endpoint is called end-to-end and returns the expected shape on live data"
 - Plan format for >2 steps: `step → verify` (verify = a concrete command, not "I'll check it works").

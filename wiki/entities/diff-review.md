@@ -2,7 +2,7 @@
 title: Diff-vs-plan review (R1)
 type: entity
 created: 2026-09-01
-updated: 2026-10-31
+updated: 2026-12-22
 links: [branch-state, session-reflector, enforcement-layer, review-md]
 ---
 
@@ -74,6 +74,12 @@ review-round`: round 2–3 read only the new diff and mark previous findings Fix
 4th round is refused and the human reconsiders the approach. The output now opens with the count
 line (`<n> findings (Important i · Nit k) · p pre-existing`, `— Nothing to fix.` when Important is
 0), then the VERDICT/PLAN/DIFF/ROUND/REVIEW.md header; `VERDICT: CLEAN` = no Important.
+
+**Since v0.20.0 — "Class fixed?":** when the diff repairs something wrong, the reviewer takes the
+root cause and searches for other places that share it; a live sibling with no written reason is one
+Important compliance row (the branch's, though the sibling's line is old). Runs without a plan too.
+The fixing side carries the same rule — `feature` floor #5, `lean-plan` (Root cause · Extent · Class
+check), `refactor` — from one source, `reference/fix-the-class.md`.
 
 ## Related
 

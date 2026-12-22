@@ -18,6 +18,7 @@ Classify the request with `${CLAUDE_PLUGIN_ROOT}/skills/feature/sections/triage.
 2. **Risk escalation** — a risk surface (see the rubric) makes the task `risky`, however small it looks.
 3. **Drift-close** — if docs or a documented fact changed, run `/strata:wiki-ingest` on them; otherwise nothing to do.
 4. **Git safety** — work on a branch, keep commits reversible, never write silently to the default branch.
+5. **Fix the class** — when the change repairs something wrong (behaviour, data, a documented fact), the reported place is one example: name the root cause, search for every place that shares it and state the count, fix them all in this change — they are the task, not extra scope — where the rule lives once if it can, and check them plus the neighbours that must not change. Ask first only when that touches someone else's decision, money, production data or a public contract, or goes past a plan the user already approved. A cosmetic edit (a typo in prose, a rename that repairs nothing) or new behaviour skips this. Method: `${CLAUDE_PLUGIN_ROOT}/reference/fix-the-class.md`.
 
 ## Effort per tier
 
