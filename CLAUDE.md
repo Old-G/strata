@@ -2,7 +2,7 @@
 
 Claude Code plugin that packages a reusable way to run AI-assisted projects: AI-navigable wiki,
 architecture canon, spec→plan→TDD feature flow, a parallel review council, and drift detection with
-staged refactor. **State:** v0.20.0 — fixes close the bug class (root cause, count, class check), an owner-written REVIEW.md the branch review follows (Important / Nit / Pre-existing by git blame, three rounds, PR Testing / Risk / How to revert), a pre-plan deepen pass, deterministic wiki freshness (hook + commit + push gates), native
+staged refactor. **State:** v0.20.1 — fixes close the bug class (root cause, count, class check), an owner-written REVIEW.md the branch review follows (Important / Nit / Pre-existing by git blame, three rounds, PR Testing / Risk / How to revert), a pre-plan deepen pass, deterministic wiki freshness (hook + commit + push gates), native
 command-free invocation, an episodic branch-state layer with a hook-driven upgrade path, a
 PreToolUse guard (raw/ mirror · tests read-only mid-fix), a diff-vs-plan review at branch close,
 a Stop gate that asks for the lesson when a session hurt, a diagram layer (`wiki/diagrams/`,
@@ -72,6 +72,7 @@ bash scripts/test_p4_diagrams.sh         # diagram layer: state_tools add-debt, 
 bash scripts/test_p5_provenance.sh       # Agent-Session trailer hook (replays, empty msg, worktrees) + strata_why.sh
 bash scripts/test_context_gate.sh        # context gate: once per session, 1M/200k window, sidechain-proof
 bash scripts/test_deepen_gate.sh         # deepen gate: note on build requests, quiet on questions/short/slash
+bash scripts/test_handoff.sh             # handoff: linked-worktree check from a subdirectory, per-checkout fallback folder
 bash scripts/test_p6_requirements.sh     # behaviour specs: requirements.py check/owed, state_tools.py plan
 bash scripts/test_p7_review.sh           # REVIEW.md template, line_origin.sh, review-round cap, reviewer/skill wiring
 python3 scripts/lib/requirements.py check  # do this wiki's Requirements scenarios point at tests that exist?

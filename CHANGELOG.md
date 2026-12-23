@@ -6,6 +6,25 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.20.1] — 2026-12-23
+
+### Fixed
+- **Deepen gate stayed quiet on real build requests.** Its exemptions matched a word anywhere ("add an
+  audit log", "copies the exact text") or the way a message opens ("where is X? Add Y there", "check X
+  and improve Y"). It now reads the message clause by clause, and a requested change beats a question,
+  a check or an audit around it; an audit's own output ("write the findings") is still not a change.
+- **`handoff` took the main checkout for a linked worktree when run from a subdirectory**, and so
+  allowed a commit there: `git rev-parse` prints one path absolute and the other relative. It now
+  compares absolute paths, as the SessionStart hook does.
+- **`handoff` fallback folder was shared by projects with the same folder name**, so keeping the ten
+  newest files in one could delete another's. The folder is now keyed by the checkout's full path.
+  Files already in an old `<folder name>/` directory stay where they are.
+- **`strata-diff-review` could close a class finding on one explained sibling.** The row is `Fixed` only
+  when every location is fixed or has its own written reason.
+- **`feature` finishing without `light-finish` left the plan's `## Behaviour delta` unapplied**, so the
+  wiki kept requiring the old behaviour. The hand finish now applies and verifies it before the merge
+  question.
+
 ## [0.20.0] — 2026-12-22
 
 ### Added

@@ -15,9 +15,15 @@ cheap: the context left is the budget.
    the workspace (or the handoff itself), and list under Left what you could not wait for.
 1. **Orient.** Workspace root = `git rev-parse --show-toplevel`, else the current directory (a
    plain folder is fine). It is a **Strata repo** when `scripts/lib/pending_ingest.sh` exists.
-   Note the branch, `git rev-parse --short HEAD`, and `git status --short`. Note whether this is a
-   **linked worktree** (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`)
-   or the main checkout.
+   Note the branch, `git rev-parse --short HEAD`, and `git status --short`. Then run this
+   block: it says whether this is a **linked worktree** or the main checkout, and names this
+   checkout's own fallback folder for step 4 (absolute paths, so it is right from a subdirectory too):
+
+   ```bash
+   root="$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)"
+   if [ "$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)" != "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" ]; then echo "checkout: linked"; else echo "checkout: main"; fi
+   echo "fallback: ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/handoff/$(basename "$root")-$(printf %s "$root" | git hash-object --stdin | cut -c1-12)"
+   ```
 2. **Drift-close — Strata repos only.** The knowledge half of `light-finish` step 5, nothing else:
    - `bash scripts/lib/pending_ingest.sh`; run `/strata:wiki-ingest` on each doc it prints.
    - Append one line for this session to `wiki/log.md`.
@@ -39,7 +45,8 @@ cheap: the context left is the budget.
      already allowed pushes in this session. Otherwise write "not pushed" in the handoff.
 4. **Write the handoff** to `<root>/.claude/handoff/handoff-${CLAUDE_SESSION_ID}.md` (if the id
    was not substituted, use `handoff-<YYYYMMDD-HHMMSS>.md`). In the main checkout (not a linked worktree) whose `git status --short` lists files this session did
-   not touch, write it to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/handoff/<repo folder name>/` instead
+   not touch, write it to the `fallback:` folder step 1 printed instead (one per checkout, so pruning never
+   reaches another project's handoffs)
    and put that absolute path in the Prompt; the workspace stays as it was. In a git repo, keep it out of git
    without touching tracked files: add `/.claude/handoff/` to `$(git rev-parse --git-path info/exclude)`
    once. Keep the 10 newest files in that folder, delete older ones. Content in the user's

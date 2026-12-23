@@ -78,6 +78,7 @@ line (`<n> findings (Important i · Nit k) · p pre-existing`, `— Nothing to f
 **Since v0.20.0 — "Class fixed?":** when the diff repairs something wrong, the reviewer takes the
 root cause and searches for other places that share it; a live sibling with no written reason is one
 Important compliance row (the branch's, though the sibling's line is old). Runs without a plan too.
+In round 2–3 a class row is `Fixed` only when every location is fixed or has its own reason (0.20.1).
 The fixing side carries the same rule — `feature` floor #5, `lean-plan` (Root cause · Extent · Class
 check), `refactor` — from one source, `reference/fix-the-class.md`.
 

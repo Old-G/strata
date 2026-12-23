@@ -49,9 +49,12 @@ skill file, so where `strata:deepen` is not loaded the model follows the pass by
   `STRATA_DEEPEN_SKIP` adds one more regex. A pattern that does not compile is ignored; an unreadable file adds no patterns and the gate keeps working.
 
 Questions pass: a message that opens with an interrogative word and contains a `?`, or ends with `?`
-and is not a polite request ("could you add…?"). So do audits and checks — "read-only", "audit",
-"don't change anything", or a check verb first ("check X and write the summary") with no change
-asked after it ("check X and fix Y" still asks) — and exact specs ("as specified", "exactly as written").
+and is not a polite request ("could you add…?"). So do audits and checks — "read-only", "audit", or a
+check verb first ("check X and write the summary") — and exact specs ("as specified", "exactly as
+written"). The exemption is about the action the message requests, not a word in it or how it opens:
+"add an audit log", "where is X? Add Y there", "check X and improve Y" and "a button that copies the
+exact text" still ask. Writing the audit's own output (a report, a list, a summary) is not a change,
+and "don't change anything" settles the whole message.
 
 The model still decides: the note says to skip one-line fixes, questions and exact specs, and the
 skill's own `## Do NOT use when` holds the same line. A request the gate already deepened and that
