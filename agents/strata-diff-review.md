@@ -57,8 +57,10 @@ map and `git diff <base>...HEAD -- <file>` per file as you go. Uncommitted work 
 
 **Round 2 and 3 review only the new diff:** `git diff <SINCE>` (what was committed after the last
 round, plus the working tree). Check each `PREVIOUS` finding against it — `Fixed` or `Still open`,
-with the line; a class finding is also `Fixed` when the reason for leaving the sibling has since been
-written in the plan, the branch state or a commit message (`git log <SINCE>..HEAD`) — and report new findings only
+with the line. A class finding is `Fixed` only when **every** location in its row is fixed or has its
+own written reason for being left (plan, branch state, commit message — `git log <SINCE>..HEAD`);
+check them one by one, and where the row gave a count and a grep instead of the full list, run the
+grep again. Otherwise it is `Still open`, naming the locations that remain. Report new findings only
 in lines this new diff changed. Do not re-run the whole compliance table, and do not
 bring up now what round 1 could have said about older lines.
 
@@ -183,7 +185,7 @@ Pre-existing (not this branch — line_origin.sh PRE-EXISTING):
 | Location     | Finding | Last changed in |
 |--------------|---------|-----------------|
 | src/b.py:10  | …       | <sha>           |
-Previous findings (round 2+): <finding> — Fixed <file:line> | Still open <file:line>
+Previous findings (round 2+): <finding> — Fixed <file:line> | Still open <every file:line that remains>
 Human sign-off: <REVIEW.md always-human paths this diff touches, or "none">
 Verify lines honoured: <k>/<total> — <which ones lack evidence>
 Scenarios honoured: <k>/<total> — <which fail check/owed or assert something else> (or "no behaviour delta")

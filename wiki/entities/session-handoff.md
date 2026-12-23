@@ -2,7 +2,7 @@
 title: Session handoff (/strata:handoff)
 type: entity
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-23
 links: [branch-state, stop-gate, native-invocation]
 ---
 
@@ -35,6 +35,11 @@ at exactly the moment the session is cut.
   frontmatter (`type: strata-handoff`, session, created, workspace, branch, head, pushed) and fixed
   `##` headings; `## Prompt` holds exactly one fenced block — the new session's whole first
   message. Tools (e.g. Orca) parse these, so they are a contract.
+- **Main checkout vs linked worktree** (no commit in the main one, since 0.19.1): absolute
+  `--git-dir` against absolute `--git-common-dir`, so a subdirectory gives the same answer. A main
+  checkout with somebody else's changes gets the file in
+  `<config dir>/handoff/<folder>-<hash of the full path>/` — one per checkout, so pruning to ten never
+  reaches another project (0.20.1). `scripts/test_handoff.sh` runs the skill's own block.
 - **Trigger:** plain language (EN+RU), or the context gate `bin/strata-context-gate` — a `Stop`
   and `PostToolUse` hook (mid-turn too, since 0.13.1) that blocks once per session past `STRATA_HANDOFF_PCT` (default 60%) of the window and asks
   for the skill. Not registered by the plugin ([ADR #1](../decisions/adr-1-deterministic-enforcement.md):

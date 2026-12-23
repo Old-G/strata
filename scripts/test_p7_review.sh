@@ -156,6 +156,18 @@ for f in skills/feature/SKILL.md skills/lean-plan/SKILL.md skills/refactor/SKILL
   check "$f cites the source" "$(has "$f" "$C")" "yes"
 done
 check "diff-review: live siblings are a finding" "$(has "$D" "Class fixed?")" "yes"
+flat() { tr -s ' \n' ' ' < "$1"; }
+hasflat() { case "$(flat "$1")" in *"$2"*) echo yes;; *) echo no;; esac; }
+check "diff-review: a class finding closes only when every location is accounted for" \
+  "$(hasflat "$D" 'only when **every** location in its row is fixed or has its own written reason')" "yes"
+check "diff-review: no wording closes a class on one sibling" "$(hasflat "$D" 'the reason for leaving the sibling')" "no"
+fin="$(flat skills/feature/SKILL.md | sed 's/.*job by hand: //; s/Drift-close audit .*//; s/.*Finish → //')"
+for s in "## Behaviour delta" "step 1b" "skills/light-finish/SKILL.md" "requirements.py owed" "requirements.py check"; do
+  check "feature: finishing by hand applies the delta ($s)" "$(case "$fin" in (*"$s"*) echo yes;; (*) echo no;; esac)" "yes"
+done
+check "feature: the delta comes before the merge question" \
+  "$(case "$fin" in (*"Behaviour delta"*"ask the human to merge"*) echo yes;; (*) echo no;; esac)" "yes"
+check "light-finish still has the step 1b feature points at" "$(has "$L" "**1b. Apply the behaviour delta")" "yes"
 check "CLAUDE.md template carries the rule"      "$(has templates/core/CLAUDE.md.tmpl "Fix the class")" "yes"
 mkdir -p "$WORK/hook/wiki" && touch "$WORK/hook/wiki/log.md" "$WORK/hook/wiki/index.md" && git -C "$WORK/hook" init -q
 out="$(cd "$WORK/hook" && printf '{}' | CLAUDE_PROJECT_DIR="$WORK/hook" bash "$TPL/hooks/strata_session_start.sh" 2>/dev/null)"

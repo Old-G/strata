@@ -318,6 +318,18 @@ else
   err "scripts/test_deepen_gate.sh is missing"
 fi
 
+echo "== 16c. handoff — linked-worktree check and the per-checkout fallback folder =="
+if [ -f scripts/test_handoff.sh ]; then
+  if out="$(bash scripts/test_handoff.sh 2>&1)"; then
+    ok "$(printf '%s' "$out" | tail -n 1)"
+  else
+    printf '%s\n' "$out" | grep '✗' >&2
+    err "handoff tests failed (run: bash scripts/test_handoff.sh)"
+  fi
+else
+  err "scripts/test_handoff.sh is missing"
+fi
+
 echo "== 17. P6 behaviour specs — requirements.py check/owed; this wiki's Requirements resolve =="
 if [ -f scripts/test_p6_requirements.sh ]; then
   if out="$(bash scripts/test_p6_requirements.sh 2>&1)"; then

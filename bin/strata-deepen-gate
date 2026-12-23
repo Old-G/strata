@@ -2,7 +2,7 @@
 # strata-deepen-gate — a Claude Code `UserPromptSubmit` hook. When a message asks to build or change
 # something, it adds one line of context asking the model to run /strata:deepen before planning, so
 # the plan aims at the result instead of the task. Questions, audits and checks ("read-only", "check X and write the summary"), exact specs, slash commands, short replies ("yes",
-# "go") and messages with no build verb pass untouched.
+# "go") and messages with no build verb pass untouched — unless the same message also asks for a change.
 #
 # Why a hook: a skill description and a SessionStart rule were both measured not to fire on a plain
 # "add X" (2026-10-22, three fresh sessions: zero Skill calls); this imperative note at prompt time
@@ -29,31 +29,95 @@ BUILD = re.compile(
     r"убер|замен|перене|надо,? чтобы|нужно,? чтобы|хочу,? чтобы)",
     re.I,
 )
-# Why: a question, an audit ("read-only", "check X and write the summary", "where is X") or an exact
-# spec asks for no new outcome; the deepen pass on it is a skill load and a restatement nobody wanted.
-# A question: opens with an interrogative word and has a "?", or ends with "?" and is not a polite
-# request ("can you add …?").
+# Why: a question, an audit or an exact spec asks for no new outcome; the deepen pass on it is a skill
+# load and a restatement nobody wanted. But an exemption is about the ACTION the message requests, not
+# a word in it or how it opens: "add an audit log", "where is X? Add Y there" and "check X and improve
+# it" all ask for a change. So the message is read clause by clause, and a requested change
+# (`requests_change`) beats a question, a check or an audit around it.
 QUESTION_START = re.compile(
     r"^\W*(what|what's|where|why|how|who|when|which|whose|is|are|was|were|does|do|did|has|have|"
     r"что|где|как|почему|зачем|кто|когда|какой|какая|какие|какое|сколько|куда|откуда|чем|есть ли|"
     r"правда ли|разве)\b", re.I)
 POLITE_REQUEST = re.compile(
     r"^\W*(can|could|would|will|please|may|можешь|можете|можно|сможешь|давай|пожалуйста)\b", re.I)
-# An audit or a check: read-only wording anywhere, or a check verb first with no change asked after it.
+SENTENCE = re.compile(r"(?<=[.!?;])\s+|\n+")
+CLAUSE = re.compile(r"[,:;()&]\s*|\s[-–—]\s|\b(?:and|then|but|и|а|но|потом|затем)\b", re.I)
+# What may stand between the start of a clause and its verb: "please", "could you", "we need to", "надо".
+LEAD = re.compile(
+    r"\W*(?:(?:please|also|then|now|so|next|first|finally|instead|just|let's|let us|go ahead|if not|if so|"
+    r"(?:can|could|would|will) (?:you|we)|(?:i|we) (?:want|need|would like|have|should|must)(?: you)?(?: to)?|"
+    r"i'd like(?: you)?(?: to)?|\w+ly|пожалуйста|также|ещё|еще|теперь|просто|давай(?:те)?|тогда|там|туда|сразу|"
+    r"заодно|обязательно|можешь|можете|сможешь|надо|нужно|хочу|мне|нам)\s+)*", re.I)
+CHANGE_VERB = re.compile(
+    r"(?:(?P<make>make|create|write|add|сдела(?:й|йте|ть)|напи(?:ши|шите|сать)|созда(?:й|йте|ть))|"
+    r"build|implement|fix|change|refactor|rework|redesign|improve|ship|support|migrate|replace|remove|"
+    r"rename|добав(?:ь|ьте|ить)|реализ(?:уй|уйте|овать)|запили(?:ть)?|почини(?:те|ть)?|"
+    r"исправ(?:ь|ьте|ить)|поменя(?:й|йте|ть)|передела(?:й|йте|ть)|доработа(?:й|йте|ть)|"
+    r"улучш(?:и|ите|ить)|внедр(?:и|ите|ить)|настро(?:й|йте|ить)|убер(?:и|ите)|убрать|"
+    r"замен(?:и|ите|ить)|перенес(?:и|ите|ти)|внес(?:и|ите|ти)|перепи(?:ши|шите|сать)|"
+    r"переимен(?:уй|уйте|овать))\b(?P<rest>.*)", re.I | re.S)
+# "Fix was merged yesterday", "почини ничего не надо": the verb is there, the request is not.
+NOT_A_REQUEST = re.compile(
+    r"\s*(?:is|was|are|were|has|had|log|nothing|no code|ничего)\b", re.I)
+# "It should support X": a change asked for without an imperative.
+SHOULD = re.compile(r"\W*(?:\w+\s+){1,4}(?:should|must|needs? to)\s+(?:also\s+)?", re.I)
+INDIRECT = re.compile(r"\b(whether|if|how|what|why|who|where|which)\b", re.I)
+WANT_THAT = re.compile(r"^\W*(?:(?:и|а|ещё|еще|также|мне|нам)\s+)*(?:надо|нужно|хочу),? чтобы\b", re.I)
+# Output of an audit, not a change: "write the findings", "напиши краткий отчёт" — unless the noun
+# only names a part of the product ("create a report page", "an audit log").
+REPORT = re.compile(
+    r"\s*(?:(?:a|an|the|me|us|your|my|its|short|brief|full|detailed|final|quick|read[- ]only|security|code|"
+    r"мне|нам|\w+(?:ый|ий|ой|ую|юю|ое|ее|ые|ие))\s+)*"
+    r"(?:report|summary|findings|results?|conclusions?|notes?|answer|list|proposal|comment|ticket|audit|review|"
+    r"отч[её]т|итог|вывод|результат|сводк|список|коммент|ответ|заметк|аудит|ревью|проверк|анализ)"
+    r"(?!\w*[-\s]+(?:page|screen|view|table|panel|widget|button|export|endpoint|field|column|log|trail|"
+    r"feature|mode|section|card|tab|form|component|api|лог|журнал))", re.I)
+# "make a full audit", not "an audit log". Anywhere in the message: a requested change beats it anyway.
+AUDIT = re.compile(r"\b(?:audit|аудит(?:а|у|ом|е)?)\b(?![-\s]*(?:log|trail|page|table|лог|журнал))", re.I)
 READ_ONLY = re.compile(
-    r"read[- ]?only|audit|аудит|only read|do not (change|modify|edit|write to)|don't (change|modify|edit)|"
+    r"read[- ]?only|only read|do not (change|modify|edit|write to)|don't (change|modify|edit)|"
     r"без правок|ничего не (меняй|правь|пиши в код|трогай)|только (прочита|посмотр|проверь)", re.I)
-CHECK_FIRST = re.compile(
-    r"^\W*(проверь|проверить|сверь|сверить|посмотри|найди|выясни|разберись|check|verify|review|"
+# The whole message forbids a change; nothing after it can ask for one.
+NO_CHANGE = re.compile(
+    r"^\W*read[- ]?only\b\s*(?:[.,:!—–-]|audit|review|check|pass|research|analysis|investigation|task)|"
+    r"(?:^|[.!?;:,\n]\s*)(?:(?:do not|don't) (?:change|modify|edit|touch) (?:anything|any (?:code|files?))|"
+    r"ничего не (?:меняй|правь|трогай|пиши в код))(?:те)?\s*(?:[.,;:!]|$)", re.I)
+CHECK = re.compile(
+    r"(проверь|проверить|сверь|сверить|посмотри|найди|выясни|разберись|check|verify|review|"
     r"investigate|find|look at|inspect)\b", re.I)
-CHANGE_AFTER = re.compile(
-    r"(\band\b|\bthen\b|,|\bи\b|\bпотом\b|\bзатем\b)\s*(fix|change|implement|refactor|rework|"
-    r"build|add|replace|remove|rename|migrate|почин|исправ|внес|реализ|добав|замен|убер|переименуй|"
-    r"перепиши|сделай)", re.I)
-# An exact spec the user wants done as written.
+# An exact spec the user wants done as written: said of the request ("exactly as specified", "to this
+# exact text"), not of what the feature does ("a button that copies the exact text").
 EXACT_SPEC = re.compile(
-    r"as written|as specified|verbatim|exact(ly)? (spec|text|wording)|do exactly|"
-    r"дословно|ровно так|точно по (спек|тз|тексту)|по (этой )?спек|точная спек|точное тз", re.I)
+    r"\bas (written|specified)\b(?! by)|\bverbatim\b(?=\s*(?:[.,;:!)]|$))|"
+    r"\b(this|these|following|with the|use the|per the) exact(ly)? (spec|text|wording)|"
+    r"\b(do exactly|exactly this (spec|text|wording)|exact spec)\b|"
+    r"\bдословно\b|\bровно так\b|\bточно по (спек|тз|тексту)|\bпо (этой )?спек(е|у)?\b|\bточная спек|\bточное тз", re.I)
+SUBORDINATE = re.compile(r"\b(that|which|who|котор\w+)\b|(?<!надо)(?<!нужно)(?<!хочу),? чтобы\b", re.I)
+MORE_WORK = re.compile(r"^\W*(also|then|plus|additionally|next|также|ещё|еще|потом|затем|кроме того)\b", re.I)
+
+
+def sentences(prompt):
+    return [s for s in SENTENCE.split(prompt) if s.strip()]
+
+
+def asks_change(clause):
+    start = LEAD.match(clause).end()
+    m = CHANGE_VERB.match(clause, start)
+    if not m:
+        should = SHOULD.match(clause)
+        m = should and not INDIRECT.search(should.group()) and CHANGE_VERB.match(clause, should.end())
+    if not m or NOT_A_REQUEST.match(m.group("rest")):
+        return False
+    return not (m.group("make") and REPORT.match(m.group("rest")))
+
+
+def requests_change(sents):
+    for s in sents:
+        if s.rstrip().endswith("?") and not POLITE_REQUEST.match(s):
+            continue
+        if (WANT_THAT.match(s) and not AUDIT.search(s)) or any(asks_change(c) for c in CLAUSE.split(s)):
+            return True
+    return False
 
 
 def is_question(prompt):
@@ -62,10 +126,26 @@ def is_question(prompt):
     return prompt.rstrip().endswith("?") and not POLITE_REQUEST.match(prompt)
 
 
-def is_read_only_or_exact(prompt):
-    if READ_ONLY.search(prompt) or EXACT_SPEC.search(prompt):
+def is_audit_or_check(prompt, sents):
+    if READ_ONLY.search(prompt) or AUDIT.search(prompt):
         return True
-    return bool(CHECK_FIRST.match(prompt)) and not CHANGE_AFTER.search(prompt)
+    first = next((c for s in sents for c in CLAUSE.split(s) if c.strip()), "")
+    return bool(CHECK.match(first, LEAD.match(first).end()))
+
+
+def is_exact_spec(sents):
+    for i, s in enumerate(sents):
+        m = EXACT_SPEC.search(s)
+        if m and not SUBORDINATE.search(s[:m.start()]):
+            return not requests_change([t for t in sents[i + 1:] if MORE_WORK.match(t)])
+    return False
+
+
+def is_exempt(prompt):
+    sents = sentences(prompt)
+    if NO_CHANGE.search(prompt) or is_exact_spec(sents):
+        return True
+    return (is_question(prompt) or is_audit_or_check(prompt, sents)) and not requests_change(sents)
 
 
 # Why: a background-task notice or a scheduled wake-up is the harness talking, not a request; the
@@ -117,7 +197,7 @@ def main():
     min_chars = int(os.environ.get("STRATA_DEEPEN_MIN_CHARS") or 25)
     if len(prompt) < min_chars or prompt.startswith("/") or not BUILD.search(prompt):
         return
-    if is_machine_message(prompt) or is_question(prompt) or is_read_only_or_exact(prompt):
+    if is_machine_message(prompt) or is_exempt(prompt):
         return
     # Why the path: the hook runs in every project, also where the plugin is off and the skill is not loaded.
     skill = os.environ.get("STRATA_GATE_SKILL", "")
